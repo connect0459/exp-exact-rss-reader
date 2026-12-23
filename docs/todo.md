@@ -160,6 +160,14 @@ Observations from setting up and using Exact, recorded because they cost time an
 - **The first CI run on a hosted runner passed.** With the workflow as first committed and Exact commit `1aaab607`, every job succeeded on the pull request and the `web` job took about seven minutes from a cold cache, well inside its 60-minute limit; `setup-chrome` with `exact setup` needed no Playwright download.
 - **The repository was recreated before its first merge.** A screenshot and two test strings carried a company name; the branch history was rewritten, but GitHub kept serving the old objects by SHA after a force push, so the work moved to a fresh repository and the old one was deleted. Nothing had been merged, so nothing was lost but the first pull request and CI history.
 
+## CI without the web host (2026-12-23)
+
+The `web` job was removed, so CI no longer compiles the contract or runs `app.test.contract`.
+
+- The job pinned Exact commit `1aaab607`, which downloads a Hermes bundle that has since been deleted upstream, so a clean runner could not set Exact up.
+- Moving to the current Exact was tried and not taken (<https://github.com/connect0459/exp-exact-rss-reader/pull/5>). Its web tests only open, press, type, go back and check text, so they cannot run the 13 behavior tests, and its hostless tests do not give `app.ts` the browser storage and network it would need. It also replaces the narrow grants with full page privileges on the web and needs app-owned modules on the native hosts.
+- The code and the rest of this log stay on Exact `1aaab607`. A fresh setup of that commit fails for the same reason as the job did.
+
 ## Open questions
 
 - Whether a reader that can subscribe to any feed is worth widening `grants` to `net.fetch https:`. It is the natural feature and the opposite of the narrow-grant story.
