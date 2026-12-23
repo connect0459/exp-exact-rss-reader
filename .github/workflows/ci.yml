@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  EXACT_COMMIT: 1aaab60736270d63f4e83982ef95a6094e91425d
+  EXACT_COMMIT: 1a43b50173d6ca094849ab019008a863c802b0be
   CARGO_INCREMENTAL: "0"
 
 jobs:
@@ -115,21 +115,24 @@ jobs:
       - uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
         id: chrome
 
-      - name: Exact SDK
+      - name: Exact CLI
         working-directory: exact
-        env:
-          CHROME: ${{ steps.chrome.outputs.chrome-path }}
-        run: bun scripts/exact.mjs setup
+        run: |
+          bun install --frozen-lockfile
+          cargo install --locked --path cli
 
-      - name: Compile the contract
+      - name: Check host prerequisites
+        run: exact setup
+
+      - name: Check the contract
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
-        run: ./exact.mjs contract build app.contract --json --errors-only
+        run: exact check web app.contract
 
       - name: Test on the web host
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
-        run: ./exact.mjs test web
+        run: exact test web
 
   # Single point of truth for branch protection
   gate:
